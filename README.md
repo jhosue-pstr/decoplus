@@ -1,5 +1,26 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Decoplus
+
+Sistema de inventario de tableros de melamina.
+
+### Login y Supabase
+
+1. Copia `.env.example` a `.env.local` y completa las credenciales.
+2. Verifica la conexión y las tablas:
+
+   ```bash
+   npm run db:status
+   ```
+
+3. En Supabase → **Authentication → URL Configuration** agrega:
+   - `http://localhost:3000/auth/callback`
+   - `https://tu-dominio/auth/callback`
+
+4. Crea los usuarios desde Supabase → **Authentication → Users**. El registro público está deshabilitado.
+
+Rutas disponibles: `/login` y `/dashboard` (protegida).
+
 ## Getting Started
 
 First, run the development server:
