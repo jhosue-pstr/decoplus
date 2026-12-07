@@ -21,6 +21,34 @@ Sistema de inventario de tableros de melamina.
 
 Rutas disponibles: `/login` y `/dashboard` (protegida).
 
+### CRUD del catálogo
+
+Rutas disponibles:
+
+- `/almacenes` — almacenes (nombre y estado activo).
+- `/marcas` — marcas de tableros.
+- `/colores` — colores con hex opcional.
+- `/acabados` — tipos de acabado.
+- `/nucleos` — tipos de núcleo.
+- `/tableros` — variantes de tablero con SKU autogenerado.
+
+Antes de usarlas, ejecuta las migraciones en **Supabase → SQL Editor → Run** en este orden:
+
+1. `supabase/migrations/0001_acabados_crud.sql`
+2. `supabase/migrations/0002_almacen_crud.sql`
+3. `supabase/migrations/0003_catalogos_crud.sql`
+4. `supabase/migrations/0004_tableros_crud.sql`
+
+Los scripts agregan grants y policies de RLS. Las escrituras quedan abiertas a cualquier usuario autenticado; cuando implementes roles, cámbialas por una policy con `es_admin()`.
+
+Código compartido:
+
+- `app/lib/crud/` — errores de base de datos, validaciones, auth, factory de acciones y generación de SKU.
+- `app/ui/catalog-form.tsx` — formulario reutilizable de crear/editar.
+- `app/ui/delete-button.tsx` — botón de eliminar con confirmación.
+- `app/ui/page-shell.tsx` — layout común de las páginas del catálogo.
+
+
 ## Getting Started
 
 First, run the development server:

@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/app/lib/supabase/server";
+import { createClient } from "./supabase/server";
 
 export async function signOut() {
   const supabase = await createClient();
