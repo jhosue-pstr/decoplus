@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireUser } from "@/app/lib/crud/auth";
+import { publicPhotoUrl } from "@/app/lib/crud/photos";
 import { parseId } from "@/app/lib/crud/validation";
 import { CatalogForm } from "@/app/ui/catalog-form";
 import { DbError } from "@/app/ui/db-error";
@@ -45,7 +46,7 @@ async function EditAlmacenContent({
   const { supabase, user } = await requireUser();
   const { data, error } = await supabase
     .from("almacenes")
-    .select("id, nombre, activo")
+    .select("id, nombre, activo, foto_path")
     .eq("id", id)
     .maybeSingle();
 
@@ -88,6 +89,7 @@ async function EditAlmacenContent({
           values={almacen}
           updateAction={updateAlmacen}
           cancelHref="/almacenes"
+          photo={{ currentUrl: publicPhotoUrl(almacen.foto_path) }}
         />
       </div>
     </PageShell>

@@ -83,7 +83,56 @@ for (const table of tables) {
   }
 }
 
-const total = tables.length + 1;
+let photoChecks = 0;
+
+console.log("\nFotos (bucket catalogos):");
+
+try {
+  const response = await fetch(
+    `${base}/storage/v1/object/public/catalogos/.keep`,
+    { signal },
+  );
+  const body = await response.json().catch(() => ({}));
+  photoChecks += 1;
+
+  if (body?.code === "NoSuchBucket" || body?.message === "Bucket not found") {
+    console.log(
+      "  FALTA bucket       NO existe. Ejecuta supabase/migrations/0005_fotos_catalogos.sql",
+    );
+  } else {
+    ok += 1;
+    console.log("  OK   bucket       existe");
+  }
+} catch (error) {
+  photoChecks += 1;
+  console.log(`  WARN bucket       sin conexión (${error.message})`);
+}
+
+for (const table of ["almacenes", "colores"]) {
+  photoChecks += 1;
+  const label = `${table}.foto_path`;
+
+  try {
+    const response = await fetch(
+      `${base}/rest/v1/${table}?select=foto_path&limit=1`,
+      { headers, signal },
+    );
+    const body = await response.json().catch(() => ({}));
+
+    if (body?.code === "42703") {
+      console.log(
+        `  FALTA ${label.padEnd(12)} NO existe. Ejecuta supabase/migrations/0005_fotos_catalogos.sql`,
+      );
+    } else {
+      ok += 1;
+      console.log(`  OK   ${label.padEnd(12)} existe`);
+    }
+  } catch (error) {
+    console.log(`  WARN ${label.padEnd(12)} sin conexión (${error.message})`);
+  }
+}
+
+const total = tables.length + 1 + photoChecks;
 console.log(`\n${ok}/${total} comprobaciones OK.`);
 
 if (ok < total) {

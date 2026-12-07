@@ -8,6 +8,7 @@ import { DbError } from "@/app/ui/db-error";
 import { DeleteButton } from "@/app/ui/delete-button";
 import { editLinkClass } from "@/app/ui/form-styles";
 import { PageShell, PageSkeleton } from "@/app/ui/page-shell";
+import { PhotoThumb } from "@/app/ui/photo-thumb";
 import { createColor, deleteColor } from "./actions";
 import { colorFields } from "./fields";
 import type { Color } from "./types";
@@ -31,7 +32,7 @@ async function ColoresContent() {
 
   const { data, error } = await supabase
     .from("colores")
-    .select("id, nombre, hex")
+    .select("id, nombre, hex, foto_path")
     .order("nombre", { ascending: true });
 
   const colores: Color[] = data ?? [];
@@ -57,6 +58,7 @@ async function ColoresContent() {
             fields={colorFields}
             createAction={createColor}
             cancelHref="/colores"
+            photo={{}}
           />
           <ColoresTable colores={colores} />
         </div>
@@ -90,6 +92,7 @@ function ColoresTable({ colores }: { colores: Color[] }) {
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3 font-medium">ID</th>
+                <th className="px-5 py-3 font-medium">Foto</th>
                 <th className="px-5 py-3 font-medium">Nombre</th>
                 <th className="px-5 py-3 font-medium">Hex</th>
                 <th className="px-5 py-3 text-right font-medium">Acciones</th>
@@ -99,6 +102,9 @@ function ColoresTable({ colores }: { colores: Color[] }) {
               {colores.map((color) => (
                 <tr key={color.id} className="hover:bg-emerald-50/30">
                   <td className="px-5 py-3 text-slate-500">#{color.id}</td>
+                  <td className="px-5 py-3">
+                    <PhotoThumb path={color.foto_path} alt={color.nombre} />
+                  </td>
                   <td className="px-5 py-3 font-medium text-slate-900">
                     {color.nombre}
                   </td>

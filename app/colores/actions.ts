@@ -19,6 +19,11 @@ const crud = createCrudActions({
     "No se puede eliminar el color porque hay tableros que lo usan.",
   createSuccess: "Color creado.",
   deleteSuccess: "Color eliminado.",
+  photo: {
+    column: "foto_path",
+    prefix: "colores",
+    migrationFile: "0005_fotos_catalogos.sql",
+  },
   parse: (formData) => {
     const nombre = normalizeText(formData.get("nombre"));
     const hex = normalizeHex(formData.get("hex"));

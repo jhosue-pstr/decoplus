@@ -8,6 +8,7 @@ import { DbError } from "@/app/ui/db-error";
 import { DeleteButton } from "@/app/ui/delete-button";
 import { editLinkClass } from "@/app/ui/form-styles";
 import { PageShell, PageSkeleton } from "@/app/ui/page-shell";
+import { PhotoThumb } from "@/app/ui/photo-thumb";
 import { createAlmacen, deleteAlmacen } from "./actions";
 import { almacenFields } from "./fields";
 import type { Almacen } from "./types";
@@ -31,7 +32,7 @@ async function AlmacenesContent() {
 
   const { data, error } = await supabase
     .from("almacenes")
-    .select("id, nombre, activo")
+    .select("id, nombre, activo, foto_path")
     .order("nombre", { ascending: true });
 
   const almacenes: Almacen[] = data ?? [];
@@ -58,6 +59,7 @@ async function AlmacenesContent() {
             values={{ activo: true }}
             createAction={createAlmacen}
             cancelHref="/almacenes"
+            photo={{}}
           />
           <AlmacenesTable almacenes={almacenes} />
         </div>
@@ -91,6 +93,7 @@ function AlmacenesTable({ almacenes }: { almacenes: Almacen[] }) {
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3 font-medium">ID</th>
+                <th className="px-5 py-3 font-medium">Foto</th>
                 <th className="px-5 py-3 font-medium">Nombre</th>
                 <th className="px-5 py-3 font-medium">Estado</th>
                 <th className="px-5 py-3 text-right font-medium">Acciones</th>
@@ -100,6 +103,9 @@ function AlmacenesTable({ almacenes }: { almacenes: Almacen[] }) {
               {almacenes.map((almacen) => (
                 <tr key={almacen.id} className="hover:bg-emerald-50/30">
                   <td className="px-5 py-3 text-slate-500">#{almacen.id}</td>
+                  <td className="px-5 py-3">
+                    <PhotoThumb path={almacen.foto_path} alt={almacen.nombre} />
+                  </td>
                   <td className="px-5 py-3 font-medium text-slate-900">
                     {almacen.nombre}
                   </td>

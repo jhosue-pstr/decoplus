@@ -18,6 +18,11 @@ const crud = createCrudActions({
     "No se puede eliminar el almacén porque tiene stock, movimientos o usuarios asociados.",
   createSuccess: "Almacén creado.",
   deleteSuccess: "Almacén eliminado.",
+  photo: {
+    column: "foto_path",
+    prefix: "almacenes",
+    migrationFile: "0005_fotos_catalogos.sql",
+  },
   parse: (formData) => {
     const nombre = normalizeText(formData.get("nombre"));
     const validationError = validateName(nombre);

@@ -10,6 +10,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "./form-styles";
+import { PhotoInput } from "./photo-input";
 
 export type CatalogFieldType =
   | "text"
@@ -45,6 +46,7 @@ type BaseProps = {
   fields: CatalogField[];
   values?: CatalogValues;
   cancelHref: string;
+  photo?: { currentUrl?: string | null };
 };
 
 type Props =
@@ -171,6 +173,10 @@ export function CatalogForm(props: Props) {
           );
         })}
       </div>
+
+      {props.photo ? (
+        <PhotoInput currentUrl={props.photo.currentUrl} />
+      ) : null}
 
       {state?.error ? (
         <div
