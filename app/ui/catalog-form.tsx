@@ -10,6 +10,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "./form-styles";
+import { ColorPickerInput } from "./color-picker";
 import { PhotoInput } from "./photo-input";
 
 export type CatalogFieldType =
@@ -144,6 +145,22 @@ export function CatalogForm(props: Props) {
                     </option>
                   ))}
                 </select>
+                {field.help ? <p className={helpClass}>{field.help}</p> : null}
+              </div>
+            );
+          }
+
+          if (field.type === "color") {
+            return (
+              <div key={field.name} className={wrapperClass}>
+                <label htmlFor={inputId} className={labelClass}>
+                  {field.label}
+                </label>
+                <ColorPickerInput
+                  id={inputId}
+                  name={field.name}
+                  defaultValue={typeof value === "string" ? value : null}
+                />
                 {field.help ? <p className={helpClass}>{field.help}</p> : null}
               </div>
             );

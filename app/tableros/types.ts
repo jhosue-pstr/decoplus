@@ -33,6 +33,18 @@ export type TableroOption = {
   nombre: string;
 };
 
+export type AlmacenResumen = {
+  id: number;
+  nombre: string;
+  activo: boolean;
+};
+
+export type StockRow = {
+  tablero_id: number;
+  almacen_id: number;
+  cantidad: number;
+};
+
 export type TablerosOptions = {
   marcas: TableroOption[];
   colores: TableroOption[];

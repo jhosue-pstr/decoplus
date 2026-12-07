@@ -12,11 +12,9 @@ export const colorFields: CatalogField[] = [
   },
   {
     name: "hex",
-    label: "Color hex",
-    type: "text",
-    maxLength: 7,
+    label: "Color hex (opcional)",
+    type: "color",
     fullWidth: true,
-    placeholder: "#FFFFFF",
-    help: "Opcional. Formato #RGB o #RRGGBB, por ejemplo #F5F5F5.",
+    help: "Opcional. Si no eliges color, el registro queda sin muestra.",
   },
 ];

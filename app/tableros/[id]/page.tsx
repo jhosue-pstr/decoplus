@@ -7,11 +7,12 @@ import { requireUser } from "@/app/lib/crud/auth";
 import { parseId } from "@/app/lib/crud/validation";
 import { CatalogForm } from "@/app/ui/catalog-form";
 import { DbError } from "@/app/ui/db-error";
+import { primaryLinkClass } from "@/app/ui/form-styles";
 import { PageShell, PageSkeleton } from "@/app/ui/page-shell";
 import { updateTablero } from "../actions";
 import { getTablerosOptions } from "../data";
 import { buildTableroFields } from "../fields";
-import type { TableroRecord } from "../types";
+import type { AlmacenResumen, TableroRecord } from "../types";
 
 export const metadata: Metadata = {
   title: "Editar tablero",
@@ -70,6 +71,13 @@ async function EditTableroContent({
 
   const tablero: TableroRecord = data;
   const optionsResult = await getTablerosOptions(supabase);
+  const [stockRes, almacenesRes] = await Promise.all([
+    supabase.from("stock").select("almacen_id, cantidad").eq("tablero_id", id),
+    supabase
+      .from("almacenes")
+      .select("id, nombre, activo")
+      .order("nombre", { ascending: true }),
+  ]);
 
   if ("error" in optionsResult) {
     return (
@@ -83,6 +91,18 @@ async function EditTableroContent({
     );
   }
 
+  const almacenes = (almacenesRes.data ?? []) as AlmacenResumen[];
+  const stockByAlmacen = new Map<number, number>();
+
+  for (const row of stockRes.data ?? []) {
+    stockByAlmacen.set(row.almacen_id, Number(row.cantidad));
+  }
+
+  const totalStock = Array.from(stockByAlmacen.values()).reduce(
+    (total, cantidad) => total + cantidad,
+    0,
+  );
+
   return (
     <PageShell
       email={user.email}
@@ -95,7 +115,7 @@ async function EditTableroContent({
       >
         ← Volver a tableros
       </Link>
-      <div className="mt-4 max-w-2xl">
+      <div className="mt-4 grid max-w-4xl items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <CatalogForm
           mode="edit"
           entityLabelSingular="tablero"
@@ -105,6 +125,63 @@ async function EditTableroContent({
           updateAction={updateTablero}
           cancelHref="/tableros"
         />
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold text-slate-900">Stock actual</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Solo lectura. Se actualiza al registrar movimientos.
+          </p>
+
+          {stockRes.error ? (
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              No se pudo cargar el stock: {stockRes.error.message}
+            </p>
+          ) : almacenes.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-500">No hay almacenes.</p>
+          ) : (
+            <div className="mt-3 divide-y divide-slate-100">
+              {almacenes.map((almacen) => {
+                const cantidad = stockByAlmacen.get(almacen.id) ?? 0;
+                const low =
+                  almacen.activo &&
+                  tablero.stock_minimo > 0 &&
+                  cantidad <= tablero.stock_minimo;
+
+                return (
+                  <div
+                    key={almacen.id}
+                    className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                  >
+                    <span className="min-w-0 truncate text-sm text-slate-600">
+                      {almacen.nombre}
+                    </span>
+                    <span
+                      className={`shrink-0 text-sm font-semibold ${
+                        low ? "text-red-600" : "text-slate-900"
+                      }`}
+                    >
+                      {cantidad}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <span className="text-sm font-medium text-slate-900">Total</span>
+            <span className="text-sm font-semibold text-slate-900">
+              {totalStock}
+            </span>
+          </div>
+
+          <Link
+            href={`/movimientos/nuevo?tablero=${tablero.id}`}
+            className={`${primaryLinkClass} mt-4 w-full`}
+          >
+            Registrar movimiento
+          </Link>
+        </section>
       </div>
     </PageShell>
   );
